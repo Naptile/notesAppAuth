@@ -33,8 +33,8 @@ export default function Login(){
                 });
                 navigate("/dashboard");
             } catch (error) {
-                toast.error(error.response?.data?.message ||error.response?.data?.error || "login failed");
-                setError(error.respose?.data?.error || error.response?.data?.message)
+                toast.error(error.response?.data?.message ||error.response?.data?.error ||error.message || "login failed");
+                setError(error.respose?.data?.error || error.response?.data?.message||error.message)
                 setForm(
                     {                    
                     email:"",

@@ -3,10 +3,12 @@ import Navbar from "../components/Navbar";
 import api from "../services/api";
 import { useState,useEffect } from "react";
 import NoteCard from "../components/NoteCard";
+import { useNavigate } from "react-router-dom";
 
 export default function Dashboard(){
     const[user,setUser] = useState({});
     const[notes,setNotes] =useState([]);
+    const navigate =useNavigate();
 
     //getUser
     const fetchUser =async()=>{
@@ -23,10 +25,17 @@ export default function Dashboard(){
     const fetchNotes =async()=>{
         try {
             const response = await api.get("/notes");
+            if(response.data.length===0){
+                toast.message("No nots yet")
+            }
             setNotes(response.data);
+            
         } catch (error) {
-            toast.error(error.response?.data?.message||error.response?.data?.error||"failed to fetch notes")
-        }
+            if(error.status!==404){
+                toast.error(error.response?.data?.message||error.response?.data?.error||"failed to fetch notes")
+       
+            }
+             }
     };
 
     useEffect(()=>{
@@ -34,10 +43,23 @@ export default function Dashboard(){
         fetchNotes();
     },[]);
 
+    const handleLogout=async()=>{
+        try{
+            const confirm = window.confirm("Are You sure you want to logout ?")
+            if(!confirm)return
+
+            localStorage.removeItem("token");
+
+            navigate("/");
+            
+        }catch{
+            toast.error("failed to logOut")
+        }
+    };
     return(
         <div className="bg-black h-screen w-full">
 
-            <Navbar user={user} />
+            <Navbar user={user} handleLogout={handleLogout} />
 
             <div className="flex  ">
                  <div className="hidden md:flex fixed z-50 top-16 left-0 bg-gray-900 h-screen w-50  text-left text-white flex-col gap-4 p-4">
@@ -66,7 +88,19 @@ export default function Dashboard(){
 
                     {/* note cards */}                
                       
-                       <div className="mb-0 "><NoteCard notes={notes}/></div>                     
+                       <div className="mb-0 ">
+                            {
+                                (notes.length===0)&&
+                                    <div className="w-full flex justify-center  items-center bg-gray-900 p-4 border-b rounded-lg">
+                                        <div className="flex flex-col gap-4 justify-center items-center text-slate-200 p-4 bg-slate-800 w:md md:w-lg border-t border-t-3 rounded-xl shadow-lg shadow-orange-200">
+                                            <h1 className="text-xl md:text-6xl font-serif  text-blue-500">No notes yet</h1>
+                                            <p className="text-slate-100 text-lg">Start by creating a new note </p>
+                                            <button className="bg-gradient-to-r from-orange-400 to-slate-500 px-6 py-3 rounded-xl font-bold text-lg text-black hover:from-slate-500 hover:to-orange-400">Create note +</button>
+                                            </div>
+                                    </div>
+                                
+                            }
+                        <NoteCard notes={notes}/></div>                     
                     
                     
                  </div>

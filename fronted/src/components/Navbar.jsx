@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export default function Navbar({ user }) {
+export default function Navbar({ user,handleLogout }) {
     // const userName = name?.trim() || "User";
     const userName = user.name?.trim() || "User";
     const fname = userName[0].toUpperCase();
@@ -33,7 +33,10 @@ export default function Navbar({ user }) {
                 <div className="flex flex-wrap gap-4 items-center justify-center  p-4">
                     <p className="hidden md:flex text-white text-xl font-serif">Welcome Back, {userName}!</p> 
 
-                    <button className="text-red-600 font-serif text-md md:text-xl rounded-lg bg-black/50 hover:bg-black/70 px-3 py-2">LogOut</button>
+                    <button 
+                    onClick={handleLogout}
+                    className="text-red-600 font-serif text-md md:text-xl rounded-lg bg-black/50 hover:bg-black/70 px-3 py-2">
+                    LogOut</button>
 
                     <p className="hidden md:block text-white text-lg font-roboto ">{day}/{month}/{year} </p>
                     <p className="text-orange-400 text-lg font-roboto  ">{hours}:{minutes}:{seconds}</p>

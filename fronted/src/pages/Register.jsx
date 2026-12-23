@@ -29,8 +29,8 @@ export default function Register(){
                     password:""
                 });
             } catch (error) {
-                toast.error(error.response?.data?.message ||error.response?.data?.error || "registration failed");
-                setError(error.respose?.data?.error || error.response?.data?.message)
+                toast.error(error.response?.data?.message ||error.response?.data?.error || error.message ||"registration failed");
+                setError(error.respose?.data?.error || error.response?.data?.message||error.message)
                 setForm(
                     {
                     name:"",

@@ -31,7 +31,7 @@ exports.registerUser=async(req,res)=>{
             }}
         );
     } catch (error) {
-        console.error({error:error.message});
+        return res.status(500).json({error:error.message});
     }
 };
 
@@ -59,7 +59,7 @@ exports.loginUser =async(req,res)=>{
             token
         })
     } catch (error) {
-        console.log({error:error.message});
+        return res.status(500).json({error:error.message});
     }
 };
 

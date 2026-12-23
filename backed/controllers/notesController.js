@@ -37,7 +37,7 @@ exports.getNotes=async(req,res)=>{
         const notes = await Note.find({owner:req.user});
 
         if(notes.length===0){
-            return res.status(404).json("notes not found");
+            return res.status(404).json({message:"notes not found"});
         };
 
         res.status(200).json(notes);
