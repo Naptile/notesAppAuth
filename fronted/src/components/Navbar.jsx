@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 export default function Navbar({ user,handleLogout }) {
-    // const userName = name?.trim() || "User";
+    
     const userName = user.name?.trim() || "User";
     const fname = userName[0].toUpperCase();
 
@@ -27,7 +28,7 @@ export default function Navbar({ user,handleLogout }) {
         <div className="flex  fixed top-0 left-0 z-50 items-center w-full justify-between  bg-gray-900 border-b border-b-slate-800 ">
             
                 <div className="p-4 text-white ">
-                    <h1 className="font-serif text-lg md:text-2xl lg:text-4xl bg-gradient-to-r from-orange-400 to-orange-700 bg-clip-text text-transparent">Dashboard</h1>
+                    <Link to="/dashboard" className="font-serif text-lg md:text-2xl lg:text-4xl bg-gradient-to-r from-orange-400 to-orange-700 bg-clip-text text-transparent">Dashboard</Link>
                 </div>
 
                 <div className="flex flex-wrap gap-4 items-center justify-center  p-4">
@@ -39,13 +40,16 @@ export default function Navbar({ user,handleLogout }) {
                     LogOut</button>
 
                     <p className="hidden md:block text-white text-lg font-roboto ">{day}/{month}/{year} </p>
-                    <p className="text-orange-400 text-lg font-roboto  ">{hours}:{minutes}:{seconds}</p>
+                    <p className="text-orange-400 text-lg md:text-xl font-serif  ">{hours}:{minutes}:{seconds}</p>
                 </div>
 
                 <div className="flex flex-col justify-center items-center gap-1 p-2">
-                    <div className="flex justify-center items-center text-orange-400 h-5 md:h-10 w-5 md:w-10 rounded-full bg-black text-2xl text-bold p-4">
+                    <Link to={"/dashboard/profile"}>
+                    <div  className="flex justify-center items-center text-orange-400 h-5 md:h-10 w-5 md:w-10 rounded-full bg-black text-2xl text-bold p-4">
                         {fname}                
                     </div>
+
+                    </Link>
                     <p className="hidden md:block text-sm text-orange-400">{user.email}</p>
                 </div>
               

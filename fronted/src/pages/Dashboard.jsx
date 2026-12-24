@@ -4,10 +4,13 @@ import api from "../services/api";
 import { useState,useEffect } from "react";
 import NoteCard from "../components/NoteCard";
 import { useNavigate } from "react-router-dom";
-
+import CreateNoteModal from "../components/CreateNote"
+import Profile from "./Profile";
 export default function Dashboard(){
     const[user,setUser] = useState({});
     const[notes,setNotes] =useState([]);
+    const[createNote,setCreateNote] =useState(false);
+    
     const navigate =useNavigate();
 
     //getUser
@@ -38,12 +41,28 @@ export default function Dashboard(){
              }
     };
 
+
+    // delete note
+    const deleteNote = async(id)=>{
+        try {
+            const confirm = window.confirm("Are you sure you want to delete this action cannot be undone?");
+
+            if(!confirm)return
+            await api.delete(`/notes/deleteNote/${id}`,id);
+            fetchNotes();
+        } catch (error) {
+            toast.error(error.response?.data?.message||error.response?.data?.error)
+        }
+    };
+
     useEffect(()=>{
         fetchUser();
         fetchNotes();
     },[]);
 
-    const handleLogout=async()=>{
+
+    //handle logout
+    const  handleLogout=async()=>{
         try{
             const confirm = window.confirm("Are You sure you want to logout ?")
             if(!confirm)return
@@ -56,19 +75,26 @@ export default function Dashboard(){
             toast.error("failed to logOut")
         }
     };
-    return(
-        <div className="bg-black h-screen w-full">
 
-            <Navbar user={user} handleLogout={handleLogout} />
+  
+    return(
+        <div className="bg-black h-screen w-full absolute">
+
+            <Navbar user={user} handleLogout={handleLogout}   />
 
             <div className="flex  ">
                  <div className="hidden md:flex fixed z-50 top-16 left-0 bg-gray-900 h-screen w-50  text-left text-white flex-col gap-4 p-4">
-                    <p className="px-3 py-2  text-center hover:text-orange-400 text-lg mb-2 w-full border-none rounded-xl hover:bg-slate-700 transition duration-300">All notes</p>
-                    <p className="px-3 py-2  text-center hover:text-orange-400 text-lg mb-2 w-full border-none rounded-xl hover:bg-slate-700 transition duration-300">New note</p>
-                    <p className="px-3 py-2  text-center hover:text-orange-400 text-lg mb-2 w-full border-none rounded-xl hover:bg-slate-700 transition duration-300"> Notes</p>
-                    <p className="px-3 py-2  text-center hover:text-orange-400 text-lg mb-2 w-full border-none rounded-xl hover:bg-slate-700 transition duration-300">Pinned</p>
-                    <p className="px-3 py-2  text-center hover:text-orange-400 text-lg mb-2 w-full border-none rounded-xl hover:bg-slate-700 transition duration-300">Trash</p>
-                    <button className="px-0 text-center py-2  bg-red-600 hover:text-orange-400 text-lg mb-2 w-full border-none rounded-xl hover:bg-red-800 transition duration-300">LogOut</button>
+                    <button className="px-3 py-2  text-center hover:text-orange-400 text-lg mb-2 w-full border-none rounded-xl hover:bg-slate-700 transition duration-300">All notes</button>
+                    <button
+                    onClick={()=>setCreateNote(true)}
+                     className="px-3 py-2  text-center hover:text-orange-400 text-lg mb-2 w-full border-none rounded-xl hover:bg-slate-700 transition duration-300">New note</button>
+                    <button className="px-3 py-2  text-center hover:text-orange-400 text-lg mb-2 w-full border-none rounded-xl hover:bg-slate-700 transition duration-300"> Notes</button>
+                    <button className="px-3 py-2  text-center hover:text-orange-400 text-lg mb-2 w-full border-none rounded-xl hover:bg-slate-700 transition duration-300">Pinned</button>
+                    <button 
+                    onClick={()=>navigate("/dashboard/profile")}
+                    className="px-3 py-2  text-center hover:text-orange-400 text-lg mb-2 w-full border-none rounded-xl hover:bg-slate-700 transition duration-300">Profile</button>
+                    <button className="px-3 py-2  text-center hover:text-orange-400 text-lg mb-2 w-full border-none rounded-xl hover:bg-slate-700 transition duration-300">Trash</button>
+                    <button className="px-0 text-center py-2  hover:bg-red-600 text-red-500 hover:text-white text-lg mb-2 w-full border-none rounded-xl hover:bg-red-800 transition duration-300">LogOut</button>
                  </div>
 
                     {/* right-side */}
@@ -82,12 +108,14 @@ export default function Dashboard(){
                         
                        <button className="flex bg-blue-400  px-4 py-2 rounded-xl text-lg font-bold hover:bg-blue-500 transition-colors ">Search</button>
 
-                        <button className="bg-orange-400 px-6 py-2 rounded-xl text-lg font-bold hover:bg-orange-500 transition duration-300">Add note +</button>
+                        <button 
+                        onClick={()=>setCreateNote(true)}
+                        className="bg-orange-400 px-6 py-2 rounded-xl text-lg font-bold hover:bg-orange-500 transition duration-300">Add note +</button>
                         
                     </div>
 
                     {/* note cards */}                
-                      
+                      {/* empty state */}
                        <div className="mb-0 ">
                             {
                                 (notes.length===0)&&
@@ -100,12 +128,28 @@ export default function Dashboard(){
                                     </div>
                                 
                             }
-                        <NoteCard notes={notes}/></div>                     
-                    
-                    
+
+                        <NoteCard notes={notes} deleteNote={deleteNote}/>                        
+                        
+                        </div>          
+                                      
                  </div>
-       
+                            {/* create note modal    */}
+                       {createNote && (
+                            <CreateNoteModal fetchNotes={fetchNotes} setCreateNote={setCreateNote}/>
+                        
+                       )}
+                        {/* end of create note modal */}
+
+                           
+
+                       
             </div>
+                       
+                     
          </div>
+
+         
     )
-}
+   
+};
